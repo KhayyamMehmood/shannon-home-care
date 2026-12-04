@@ -1,0 +1,112 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  CARE_WORKER
+}
+
+enum ClientType {
+  SENIOR
+  DISABILITY
+  PRIVATE
+  OTHER
+}
+
+enum ShiftTime {
+  MORNING
+  EVENING
+  OVERNIGHT
+}
+
+enum TimeStatus {
+  OPEN
+  COMPLETED
+  APPROVED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(CARE_WORKER)
+  worker       Worker?
+  createdAt    DateTime @default(now())
+}
+
+model Client {
+  id                  String     @id @default(cuid())
+  firstName           String
+  lastName            String
+  dateOfBirth         DateTime?
+  address             String?
+  phone               String?
+  type                ClientType @default(OTHER)
+  approvedBy          String?
+  approvedDailyHours  Decimal?   @db.Decimal(5, 2)
+  approvedWeeklyHours Decimal?   @db.Decimal(5, 2)
+  hourlyRate          Decimal    @db.Decimal(9, 2)
+  active              Boolean    @default(true)
+  shifts              Shift[]
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  @@index([lastName, firstName])
+}
+
+model Worker {
+  id          String      @id @default(cuid())
+  userId      String?     @unique
+  user        User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  firstName   String
+  lastName    String
+  phone       String?
+  hourlyWage  Decimal     @db.Decimal(9, 2)
+  active      Boolean     @default(true)
+  shifts      Shift[]
+  timeEntries TimeEntry[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([lastName, firstName])
+}
+
+model Shift {
+  id          String      @id @default(cuid())
+  clientId    String
+  workerId    String
+  client      Client      @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  worker      Worker      @relation(fields: [workerId], references: [id], onDelete: Restrict)
+  startsAt    DateTime
+  endsAt      DateTime
+  dayLabel    String
+  timeOfDay   ShiftTime
+  timeEntries TimeEntry[]
+  createdAt   DateTime    @default(now())
+
+  @@index([workerId, startsAt])
+  @@index([clientId, startsAt])
+}
+
+model TimeEntry {
+  id        String     @id @default(cuid())
+  shiftId   String
+  workerId  String
+  shift     Shift      @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  worker    Worker     @relation(fields: [workerId], references: [id], onDelete: Restrict)
+  clockIn   DateTime?
+  clockOut  DateTime?
+  status    TimeStatus @default(OPEN)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([workerId, clockIn])
+}
