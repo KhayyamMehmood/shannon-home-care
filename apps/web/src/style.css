@@ -38,3 +38,4 @@ html,body,#root,.shell{width:100%;max-width:100%;overflow-x:hidden}
   .two>*{min-width:0}
   .table-wrap{max-width:100%;overflow:auto}
 }
+.allocation-box{grid-column:1/-1;display:grid;gap:8px;padding:13px;border:1px solid #dfe9df;border-radius:9px;background:#f4f7f2;color:#405b49;font-size:11px}.allocation-box>span{font:700 14px Manrope}.allocation-box small{color:#77867b;line-height:1.5}.allocation-box .btn{justify-self:start}
