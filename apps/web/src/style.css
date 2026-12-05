@@ -28,3 +28,13 @@ html,body,#root,.shell{width:100%;max-width:100%;overflow-x:hidden}
   .sidebar.show{transform:translateX(0)}
   .main{width:100%;height:auto;min-height:100vh;margin:0;overflow:visible}
 }
+/* Let the document scroll naturally; keep the sidebar sticky beside it. */
+@media(min-width:721px){
+  html,body,#root{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+  .shell{height:auto;min-height:100vh;display:grid;grid-template-columns:238px minmax(0,1fr);overflow:visible}
+  .sidebar{position:sticky;top:0;align-self:start;inset:auto;width:238px;height:100vh;min-height:0;grid-column:1;grid-row:1;overflow-y:auto;box-shadow:none}
+  .main{grid-column:2;grid-row:1;width:100%;height:auto;min-width:0;min-height:100vh;margin:0;overflow:visible}
+  .content{width:100%;max-width:1440px;margin:0 auto;min-width:0}
+  .two>*{min-width:0}
+  .table-wrap{max-width:100%;overflow:auto}
+}
