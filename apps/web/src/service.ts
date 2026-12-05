@@ -1,4 +1,4 @@
-﻿export type Client={id:string;name:string;type:string;phone:string;email:string;address:string;rate:number;daily:number;weekly:number;monthlyHours:number;periodDays:number;serviceDays:number;periodStart:string;authority:string;active:boolean};
+export type Client={id:string;name:string;type:string;phone:string;email:string;address:string;dob?:string;rate:number;daily:number;weekly:number;monthlyHours:number;periodDays:number;serviceDays:number;periodStart:string;authority:string;active:boolean};
 export type Caregiver={id:string;name:string;phone:string;email:string;wage:number;active:boolean};
 export type Shift={id:string;date:string;clientId:string;caregiverId:string;start:string;end:string;kind:string;service:string};
 export type TimeRecord={id:string;shiftId:string;clockIn?:string;clockOut?:string;status:string};
