@@ -27,9 +27,12 @@ PHNs are encrypted by the API with AES-256-GCM and only returned to administrato
 2. Copy `apps/api/.env.example` to `apps/api/.env`. Set the pooled `DATABASE_URL` and direct `DIRECT_URL` from Supabase's **Connect** panel. Set `JWT_SECRET`, `PHN_ENCRYPTION_KEY`, `BOOTSTRAP_ADMIN_EMAIL`, and `BOOTSTRAP_ADMIN_PASSWORD` to private values. Generate the PHN key locally with Node's `crypto.randomBytes(32).toString('base64')`. Never commit or share these values.
 3. Run `npm install`, `npm run db:generate`, `npm run db:migrate`, and `npm run db:seed` from the repository root. The seed uses fictional data and creates the administrator from the bootstrap variables.
 4. Copy `apps/web/.env.example` to `apps/web/.env`; set `VITE_API_URL=/api` for local development. Run `npm run dev` and open `http://localhost:5173`.
-5. For a hosted API, set the same database and auth values in the API host's private environment settings, then run `npm run db:migrate:deploy` before starting the API. Set its `WEB_ORIGIN` to the deployed frontend origin. Set the GitHub repository variable `VITE_API_URL` to the API's HTTPS URL so Pages builds the frontend in authenticated API mode.
+5. To deploy the API with Render, connect this GitHub repository as a Blueprint and use the root `render.yaml`. In the Blueprint setup, provide the Supabase pooled `DATABASE_URL`, direct `DIRECT_URL`, bootstrap admin email/password, and `WEB_ORIGIN` (`https://shannon-home-care.shannonhomecare.workers.dev`). Render generates `JWT_SECRET` and the PHN encryption key. The service runs migrations and the fictional demo seed before startup. Keep the bootstrap credentials and generated PHN key private; keep the same PHN key across redeploys or existing PHNs will no longer decrypt.
+6. After Render deploys, copy its API HTTPS URL. Set `VITE_API_URL` to that URL in the frontend build environment, rebuild `apps/web`, then deploy the output with Wrangler. For local development, use `VITE_API_URL=/api`; Vite proxies that path to `http://localhost:4000`.
 
 When `VITE_API_URL` is set, the admin app requires an administrator login and reads/writes clients, caregivers, shifts, timesheets, and company settings through the API. Without it, the app stays in local demo mode. The caregiver portal uses the same API login and assigned shift/time endpoints.
+
+The included Render configuration is for a low-cost demo deployment. Render currently has no Canadian region, so API traffic would leave Canada even if the Supabase database is in Canada. Do not enter real client PHNs or other sensitive health information into this deployment; use fictional records until hosting, privacy, security and backup arrangements have been reviewed and selected for the organization's obligations.
 
 ## Notes / boundaries
 
