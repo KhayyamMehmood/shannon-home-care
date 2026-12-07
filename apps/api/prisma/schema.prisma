@@ -31,6 +31,7 @@ enum TimeStatus {
   OPEN
   COMPLETED
   APPROVED
+  REJECTED
 }
 
 model User {
@@ -47,12 +48,18 @@ model Client {
   firstName           String
   lastName            String
   dateOfBirth         DateTime?
+  email               String?
+  phnEncrypted        String?
   address             String?
   phone               String?
   type                ClientType @default(OTHER)
   approvedBy          String?
   approvedDailyHours  Decimal?   @db.Decimal(5, 2)
   approvedWeeklyHours Decimal?   @db.Decimal(5, 2)
+  approvedMonthlyHours Decimal?  @db.Decimal(7, 2)
+  fundingPeriodDays   Int        @default(30)
+  approvedServiceDays Int        @default(30)
+  fundingPeriodStart  DateTime?
   hourlyRate          Decimal    @db.Decimal(9, 2)
   active              Boolean    @default(true)
   shifts              Shift[]
@@ -69,6 +76,7 @@ model Worker {
   firstName   String
   lastName    String
   phone       String?
+  email       String?
   hourlyWage  Decimal     @db.Decimal(9, 2)
   active      Boolean     @default(true)
   shifts      Shift[]
@@ -89,6 +97,7 @@ model Shift {
   endsAt      DateTime
   dayLabel    String
   timeOfDay   ShiftTime
+  service     String      @default("Personal care")
   timeEntries TimeEntry[]
   createdAt   DateTime    @default(now())
 
@@ -109,4 +118,12 @@ model TimeEntry {
   updatedAt DateTime   @updatedAt
 
   @@index([workerId, clockIn])
+}
+
+model WorkspaceSettings {
+  id      String @id @default("company")
+  company String @default("Shannon Home Care")
+  phone   String @default("")
+  email   String @default("")
+  admin   String @default("Administrator")
 }

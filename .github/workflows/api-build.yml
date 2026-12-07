@@ -1,0 +1,26 @@
+name: Build Shannon API
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/shannon
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/shannon
+      JWT_SECRET: ci-only-secret-long-enough-for-build-check
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build API
+        run: npm run build --workspace @shannon/api
